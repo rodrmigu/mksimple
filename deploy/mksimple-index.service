@@ -1,0 +1,15 @@
+[Unit]
+Description=mksimple Python config & search index watcher
+After=network-online.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/docs
+ExecStart=/usr/bin/python3 /opt/docs/mksimple.py -d /opt/docs --watch
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

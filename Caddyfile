@@ -1,0 +1,18 @@
+docs.example.com {
+    root * /opt/docs
+    header Vary Accept
+
+    @config_json path /config.json
+    header @config_json Cache-Control "no-cache"
+
+    @json_browse header Accept *application/json*
+    handle @json_browse {
+        file_server browse {
+            index __no_index__
+        }
+    }
+
+    handle {
+        file_server browse
+    }
+}

@@ -1,0 +1,13 @@
+.git
+.github
+.DS_Store
+__pycache__
+*.pyc
+*.tmp
+indexer/
+scripts/
+Makefile
+README.md
+antigravity_build_setup_instructions.md
+Caddyfile
+config.json

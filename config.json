@@ -1,0 +1,90 @@
+{
+  "site": {
+    "title": "mksimple"
+  },
+  "extensions": {
+    "sql": {
+      "lang": "sql",
+      "label": "SQL Script",
+      "copy": "Copy SQL"
+    },
+    "py": {
+      "lang": "python",
+      "label": "Python Script",
+      "copy": "Copy Python"
+    },
+    "sh": {
+      "lang": "bash",
+      "label": "Shell Script",
+      "copy": "Copy Shell"
+    },
+    "bash": {
+      "lang": "bash",
+      "label": "Shell Script",
+      "copy": "Copy Shell"
+    },
+    "ksh": {
+      "lang": "bash",
+      "label": "KornShell Script",
+      "copy": "Copy Shell"
+    },
+    "rs": {
+      "lang": "rust",
+      "label": "Rust Source",
+      "copy": "Copy Rust"
+    },
+    "yaml": {
+      "lang": "yaml",
+      "label": "YAML File",
+      "copy": "Copy YAML"
+    },
+    "yml": {
+      "lang": "yaml",
+      "label": "YAML File",
+      "copy": "Copy YAML"
+    },
+    "json": {
+      "lang": "json",
+      "label": "JSON File",
+      "copy": "Copy JSON"
+    },
+    "ini": {
+      "lang": "ini",
+      "label": "Config File",
+      "copy": "Copy Config"
+    },
+    "conf": {
+      "lang": "ini",
+      "label": "Config File",
+      "copy": "Copy Config"
+    },
+    "txt": {
+      "lang": "plaintext",
+      "label": "Text File",
+      "copy": "Copy Text",
+      "noHighlight": true
+    },
+    "log": {
+      "lang": "plaintext",
+      "label": "Log File",
+      "copy": "Copy Log",
+      "noHighlight": true
+    }
+  },
+  "ignore_dirs": [
+    ".git",
+    "__pycache__",
+    ".vscode",
+    "node_modules"
+  ],
+  "ignore_files": [
+    "index.html",
+    "mksimple.py",
+    "docs_manager.py",
+    "catalog.json",
+    "config.json",
+    "search_index.json",
+    "Caddyfile"
+  ],
+  "documents": []
+}

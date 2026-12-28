@@ -1,0 +1,2018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="mksimple-version" content="0.1.0-alpha.1">
+  <title>mksimple</title>
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- GitHub Markdown & Highlight.js Themes (Switched dynamically by JS) -->
+  <link id="md-theme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/5.5.1/github-markdown-dark.min.css">
+  <link id="hljs-theme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+
+  <style>
+    :root {
+      --rtd-blue: #2980b9;
+      --rtd-blue-dark: #1a5276;
+      --canvas-bg: #f3f6f6;
+      --card-bg: #ffffff;
+      --code-bg: #f6f8fa;
+      --inline-code-bg: rgba(175, 184, 193, 0.22);
+      --inline-code-text: #1f2328;
+      --inline-code-border: rgba(31, 35, 40, 0.12);
+      --border-color: #e1e4e8;
+      --text-main: #2c3e50;
+      --text-muted: #57606a;
+      --hover-bg: rgba(0, 0, 0, 0.04);
+      --active-bg: #ffffff;
+      --card-shadow: 0 4px 10px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.1);
+      --mark-bg: #fff3bf;
+      --mark-text: #1f2328;
+    }
+
+    body.dark-mode {
+      --rtd-blue: #1f6feb;
+      --rtd-blue-dark: #388bfd;
+      --canvas-bg: #0d1117;
+      --card-bg: #161b22;
+      --code-bg: #0d1117;
+      --inline-code-bg: #262e3a;
+      --inline-code-text: #79c0ff;
+      --inline-code-border: #3b4452;
+      --border-color: #30363d;
+      --text-main: #e6edf3;
+      --text-muted: #9198a1;
+      --hover-bg: rgba(255, 255, 255, 0.06);
+      --active-bg: #161b22;
+      --card-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      --mark-bg: rgba(210, 153, 34, 0.35);
+      --mark-text: #f0f6fc;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--canvas-bg);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      transition: background-color 0.2s, color 0.2s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 1. TOP NAVBAR */
+    .top-navbar {
+      background-color: var(--rtd-blue);
+      color: white;
+      min-height: 54px;
+      padding: 6px 16px;
+      padding-left: max(16px, env(safe-area-inset-left));
+      padding-right: max(16px, env(safe-area-inset-right));
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+      z-index: 1040;
+      flex-shrink: 0;
+    }
+
+    body.dark-mode .top-navbar {
+      background-color: #161b22;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .brand-title {
+      font-size: 1.12rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: white;
+      white-space: nowrap;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .brand-title:hover {
+      color: rgba(255, 255, 255, 0.9);
+      text-decoration: none;
+    }
+
+    /* SEARCH WRAPPER & DROPDOWN */
+    .search-wrapper {
+      position: relative;
+    }
+
+    #search-box {
+      padding: 5px 12px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(255,255,255,0.15);
+      color: white;
+      width: 280px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    #search-box::placeholder { color: rgba(255,255,255,0.75); }
+    #search-box:focus { background: rgba(255,255,255,0.25); }
+
+    body.dark-mode #search-box {
+      background: #0d1117;
+      border-color: var(--border-color);
+      color: var(--text-main);
+    }
+
+    .search-results-panel {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      width: 480px;
+      max-width: 92vw;
+      max-height: 72vh;
+      overflow-y: auto;
+      background-color: var(--card-bg);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      z-index: 1050;
+    }
+
+    .search-results-panel.show { display: block; }
+
+    .search-meta-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 14px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background-color: var(--canvas-bg);
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    .search-result-item {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-color);
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+
+    .search-result-item:last-child { border-bottom: none; }
+
+    .search-result-item:hover,
+    .search-result-item.selected {
+      background-color: var(--hover-bg);
+    }
+
+    .search-result-item.selected {
+      border-left: 3px solid var(--rtd-blue);
+      padding-left: 11px;
+    }
+
+    .search-result-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+
+    .search-result-title {
+      font-weight: 600;
+      font-size: 0.96rem;
+      color: var(--text-main);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .search-result-path {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .search-result-snippet {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .search-result-snippet mark,
+    .search-result-title mark {
+      background-color: var(--mark-bg);
+      color: var(--mark-text);
+      padding: 0 2px;
+      border-radius: 2px;
+      font-weight: 600;
+    }
+
+    .nav-icon-btn {
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.25);
+      color: white;
+      min-width: 40px;
+      min-height: 38px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 1rem;
+      line-height: 1.4;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nav-icon-btn:hover { background: rgba(255,255,255,0.25); }
+    .nav-icon-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    /* Mobile Header Layout: Clean 2-row stack on phones so search bar gets full width */
+    @media (max-width: 640px) {
+      .top-navbar {
+        flex-wrap: wrap;
+        padding: 8px 12px;
+        gap: 8px !important;
+      }
+      .navbar-left {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+      .navbar-actions {
+        display: contents;
+      }
+      .navbar-buttons {
+        order: 2;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .search-wrapper {
+        order: 3;
+        flex: 1 1 100%;
+        width: 100%;
+      }
+      #search-box {
+        width: 100%;
+        font-size: 16px;
+        padding: 8px 12px;
+      }
+      .search-results-panel {
+        left: 0;
+        right: 0;
+        width: 100%;
+        max-width: 100%;
+        max-height: 65dvh;
+      }
+      .brand-title { font-size: 1.1rem; }
+    }
+
+    /* 2. THREE-PANEL WORKSPACE */
+    .workspace {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* LEFT PANEL: Bootstrap Offcanvas on mobile, docked sidebar on >= lg */
+    .sidebar-left {
+      background-color: var(--canvas-bg) !important;
+      color: var(--text-main) !important;
+      border-right: 1px solid var(--border-color) !important;
+      user-select: none;
+    }
+
+    @media (min-width: 992px) {
+      .sidebar-left {
+        width: 300px !important;
+        flex-shrink: 0;
+        height: 100%;
+      }
+      .sidebar-left .offcanvas-body {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        padding: 12px 0 0 0;
+        overflow: hidden;
+      }
+    }
+
+    @media (max-width: 991.98px) {
+      .sidebar-left {
+        width: min(86vw, 340px) !important;
+      }
+      .sidebar-left .offcanvas-header {
+        border-bottom: 1px solid var(--border-color);
+        padding: 14px 16px;
+      }
+      .sidebar-left .offcanvas-body {
+        display: flex;
+        flex-direction: column;
+        padding: 10px 0 0 0;
+        overflow: hidden;
+      }
+      .sidebar-footer {
+        padding-bottom: max(10px, env(safe-area-inset-bottom, 10px));
+      }
+    }
+
+    #nav-tree {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding-bottom: 12px;
+    }
+
+    .sidebar-footer {
+      flex-shrink: 0;
+      padding: 8px 16px;
+      border-top: 1px solid var(--border-color);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sidebar-version-link {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.75rem;
+    }
+    .sidebar-version-link:hover {
+      color: var(--rtd-blue);
+      text-decoration: underline;
+    }
+
+    .tree-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 16px 8px 16px;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 8px;
+    }
+
+    .tree-status {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .tree-toolbar button {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+    .tree-toolbar button:hover { color: var(--rtd-blue); text-decoration: underline; }
+
+    .folder-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--text-main);
+      border-left: 3px solid transparent;
+      transition: background 0.15s;
+    }
+
+    .folder-header:hover { background-color: var(--hover-bg); }
+
+    .folder-header.active {
+      background-color: var(--active-bg);
+      color: #58a6ff;
+      border-left: 3px solid var(--rtd-blue);
+    }
+    body:not(.dark-mode) .folder-header.active { color: var(--rtd-blue); }
+
+    .folder-arrow {
+      display: inline-block;
+      width: 14px;
+      font-size: 0.72rem;
+      transition: transform 0.15s ease;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .folder-node.open > .folder-header .folder-arrow {
+      transform: rotate(90deg);
+    }
+
+    .folder-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .folder-count {
+      margin-left: auto;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      background: var(--hover-bg);
+      padding: 1px 7px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+
+    .folder-children { display: none; }
+    .folder-node.open > .folder-children { display: block; }
+
+    .nav-item-doc {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.86rem;
+      cursor: pointer;
+      border-left: 3px solid transparent;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Larger tap targets & readable labels on mobile */
+    @media (max-width: 991.98px) {
+      .folder-header {
+        padding-top: 11px;
+        padding-bottom: 11px;
+        font-size: 1.02rem;
+      }
+      .nav-item-doc {
+        padding-top: 11px;
+        padding-bottom: 11px;
+        font-size: 0.98rem;
+      }
+    }
+
+    .nav-item-doc:hover { background-color: var(--hover-bg); color: var(--text-main); }
+
+    .nav-item-doc.active {
+      background-color: var(--active-bg);
+      color: #58a6ff;
+      font-weight: 600;
+      border-left: 3px solid var(--rtd-blue);
+    }
+    body:not(.dark-mode) .nav-item-doc.active { color: var(--rtd-blue); }
+
+    .nav-item-doc span:last-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .badge-ext {
+      font-size: 0.65rem;
+      padding: 2px 5px;
+      border-radius: 3px;
+      font-weight: 700;
+      text-transform: uppercase;
+      flex-shrink: 0;
+      background: rgba(139, 148, 158, 0.18);
+      color: var(--text-muted);
+    }
+    .badge-sql { background: rgba(56, 139, 253, 0.15); color: #58a6ff; }
+    .badge-py  { background: rgba(45, 164, 78, 0.18); color: #2da44e; }
+    .badge-pdf { background: rgba(248, 81, 73, 0.15); color: #f85149; }
+    .badge-md  { background: rgba(63, 185, 80, 0.15); color: #3fb950; }
+    .badge-txt { background: rgba(163, 113, 247, 0.18); color: #a371f7; }
+    .badge-log { background: rgba(148, 163, 184, 0.22); color: #94a3b8; }
+    .badge-mmd, .badge-mermaid { background: rgba(255, 54, 112, 0.18); color: #ff3670; }
+    .badge-html, .badge-htm { background: rgba(210, 153, 34, 0.18); color: #d29922; }
+    .badge-sh, .badge-bash, .badge-ksh { background: rgba(20, 184, 166, 0.18); color: #14b8a6; }
+    .badge-rs  { background: rgba(222, 107, 52, 0.18); color: #de6b34; }
+    .badge-yaml, .badge-yml { background: rgba(129, 140, 248, 0.18); color: #818cf8; }
+    .badge-json { background: rgba(234, 179, 8, 0.18); color: #ca8a04; }
+    body.dark-mode .badge-json { color: #facc15; }
+    .badge-ini, .badge-conf { background: rgba(14, 165, 233, 0.18); color: #0ea5e9; }
+
+    /* CENTER PANEL: Floating Card */
+    .content-center {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 24px 32px;
+      scroll-behavior: smooth;
+      min-width: 0;
+    }
+
+    .paper-card {
+      max-width: 980px;
+      margin: 0 auto 40px auto;
+      background-color: var(--card-bg) !important;
+      padding: 2rem 2.5rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--card-shadow);
+      min-height: 75vh;
+      overflow-wrap: break-word;
+    }
+
+    /* Mobile Phone Reading Typography (Large, comfortable, no zooming needed) */
+    @media (max-width: 767.98px) {
+      .content-center {
+        padding: 6px 4px env(safe-area-inset-bottom, 16px) 4px;
+      }
+      .paper-card {
+        padding: 1.25rem 1rem;
+        border-radius: 6px;
+        margin-bottom: 20px;
+        font-size: 18px !important;
+        line-height: 1.65 !important;
+      }
+      .paper-card p,
+      .paper-card li,
+      .paper-card blockquote,
+      .paper-card td,
+      .paper-card th {
+        font-size: 18px !important;
+        line-height: 1.65 !important;
+      }
+      .paper-card h1 { font-size: 1.75rem !important; line-height: 1.3 !important; }
+      .paper-card h2 { font-size: 1.45rem !important; line-height: 1.35 !important; }
+      .paper-card h3 { font-size: 1.25rem !important; line-height: 1.4 !important; }
+      .paper-card h4 { font-size: 1.12rem !important; }
+      .markdown-body pre {
+        padding: 12px !important;
+        margin-left: -4px;
+        margin-right: -4px;
+      }
+      .markdown-body pre code {
+        font-size: 15px !important;
+        line-height: 1.5 !important;
+      }
+    }
+
+    /* Responsive tables & images inside Markdown on mobile */
+    .markdown-body table {
+      display: block;
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .markdown-body img {
+      max-width: 100%;
+      height: auto;
+    }
+
+    /* INLINE [TOC] BOX */
+    .inline-toc-box {
+      background-color: var(--code-bg);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--rtd-blue);
+      border-radius: 6px;
+      padding: 14px 18px;
+      margin: 1.1rem 0 1.5rem 0;
+    }
+    .inline-toc-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .inline-toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .inline-toc-list li {
+      margin: 4px 0;
+      font-size: 0.92rem !important;
+      line-height: 1.45 !important;
+    }
+    .inline-toc-list li.toc-lvl-3 {
+      padding-left: 18px;
+      font-size: 0.86rem !important;
+    }
+    .inline-toc-list a {
+      text-decoration: none;
+    }
+    .inline-toc-list a:hover {
+      text-decoration: underline;
+    }
+
+    /* MERMAID DIAGRAMS */
+    .mermaid-diagram {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 1.25rem 0;
+      padding: 1rem;
+      background-color: var(--code-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .mermaid-diagram svg {
+      max-width: 100%;
+      height: auto;
+    }
+    .mermaid-error {
+      width: 100%;
+      color: #f85149;
+      font-size: 0.85rem;
+    }
+
+    /* RIGHT PANEL: Sub-topics (Hidden below xl / 1200px) */
+    .sidebar-right {
+      width: 240px;
+      background-color: var(--canvas-bg);
+      border-left: 1px solid var(--border-color);
+      overflow-y: auto;
+      padding: 20px 16px;
+      flex-shrink: 0;
+    }
+
+    .toc-header {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      letter-spacing: 0.04em;
+    }
+
+    .toc-link {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      padding: 4px 0;
+      line-height: 1.4;
+    }
+
+    .toc-link:hover { color: #58a6ff; }
+    .toc-h2 { padding-left: 0; font-weight: 500; }
+    .toc-h3 { padding-left: 14px; font-size: 0.78rem; opacity: 0.85; }
+
+    /* INLINE CODE & CODE BLOCKS (High-contrast in both Light & Dark modes) */
+    .markdown-body :not(pre) > code {
+      background-color: var(--inline-code-bg) !important;
+      color: var(--inline-code-text) !important;
+      border: 1px solid var(--inline-code-border) !important;
+      padding: 0.16em 0.42em !important;
+      border-radius: 5px !important;
+      font-size: 0.88em !important;
+      font-weight: 500;
+      word-break: break-word;
+    }
+
+    .markdown-body pre {
+      background-color: var(--code-bg) !important;
+      border: 1px solid var(--border-color) !important;
+      border-radius: 6px !important;
+      padding: 14px !important;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .markdown-body pre code {
+      background-color: transparent !important;
+      color: inherit !important;
+      padding: 0 !important;
+      border: none !important;
+      font-size: 0.88rem !important;
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .btn-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      background-color: var(--rtd-blue);
+      color: #ffffff !important;
+      border-radius: 5px;
+      text-decoration: none !important;
+      font-size: 0.9rem;
+      font-weight: 500;
+      border: none;
+      cursor: pointer;
+    }
+    .btn-action:hover { background-color: var(--rtd-blue-dark); }
+
+    @media (max-width: 576px) {
+      .action-bar .btn-action {
+        flex: 1 1 auto;
+      }
+    }
+
+    .pdf-frame {
+      width: 100%;
+      height: 75vh;
+      height: 72dvh;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      background: #fff;
+    }
+  </style>
+  <style id="dynamic-badge-styles"></style>
+</head>
+<body>
+
+  <!-- TOP NAVBAR -->
+  <header class="top-navbar d-flex align-items-center justify-content-between gap-2">
+    <div class="navbar-left d-flex align-items-center gap-2">
+      <!-- Hamburger button visible only on mobile/tablet (< 992px) -->
+      <button class="nav-icon-btn d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarOffcanvas" aria-controls="sidebarOffcanvas" aria-label="Toggle navigation">
+        ☰
+      </button>
+      <a href="./" class="brand-title" id="brand-home" title="Go to Home (index.md)">📚 mksimple</a>
+    </div>
+
+    <div class="navbar-actions d-flex align-items-center gap-2">
+      <div class="search-wrapper" id="search-wrapper">
+        <input type="text" id="search-box" placeholder="Search docs & scripts... ( / )" autocomplete="off">
+        <div class="search-results-panel" id="search-results"></div>
+      </div>
+      <div class="navbar-buttons d-flex align-items-center gap-2">
+        <button class="nav-icon-btn" id="back-btn" title="Back to Previous Document" aria-label="Back to previous document" disabled>←</button>
+        <button class="nav-icon-btn" id="reload-btn" title="Rescan Directories & Config/Search Index">🔄</button>
+        <button class="nav-icon-btn" id="theme-toggle" title="Toggle Dark/Light Theme">🌓</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="workspace">
+
+    <!-- LEFT PANEL: Responsive Offcanvas Sidebar -->
+    <aside class="offcanvas-lg offcanvas-start sidebar-left" tabindex="-1" id="sidebarOffcanvas" aria-labelledby="sidebarOffcanvasLabel">
+      <div class="offcanvas-header d-lg-none">
+        <h6 class="offcanvas-title fw-bold mb-0" id="sidebarOffcanvasLabel">📚 Navigation</h6>
+        <button type="button" class="btn-close" id="offcanvas-close-btn" data-bs-dismiss="offcanvas" data-bs-target="#sidebarOffcanvas" aria-label="Close"></button>
+      </div>
+      <div class="offcanvas-body">
+        <div class="tree-toolbar">
+          <span class="tree-status" id="file-counter">Scanning...</span>
+          <div class="d-flex gap-1">
+            <button type="button" onclick="toggleAllFolders(true)">Expand</button>
+            <button type="button" onclick="toggleAllFolders(false)">Collapse</button>
+          </div>
+        </div>
+        <div id="nav-tree"></div>
+        <div class="sidebar-footer">
+          <a href="https://github.com/rodrmigu/mksimple" target="_blank" rel="noopener noreferrer" class="sidebar-version-link" id="app-version-label" title="mksimple on GitHub">mksimple v0.1.0-alpha.1</a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER PANEL: Floating Paper Content -->
+    <main class="content-center" id="scroll-container">
+      <article class="paper-card markdown-body" id="viewer">
+        <h2 id="welcome-heading">Welcome to mksimple</h2>
+        <p>Open the menu or use the search bar above to load any Markdown guide, script, config file, Mermaid diagram, log, PDF reference, or HTML document.</p>
+      </article>
+    </main>
+
+    <!-- RIGHT PANEL: Sub-Topics (Hidden on mobile/tablet < 1200px) -->
+    <aside class="sidebar-right d-none d-xl-block">
+      <div class="toc-header">On This Page</div>
+      <div id="toc-list"></div>
+    </aside>
+
+  </div>
+
+  <!-- Bootstrap 5 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Client-side Parsers, Mermaid & MiniSearch -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.1/marked.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.9/purify.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/minisearch@7.1.1/dist/umd/index.min.js"></script>
+
+  <script>
+    const APP_VERSION = '0.1.0-alpha.1';
+    const DEFAULT_SITE_TITLE = 'mksimple';
+    const CONFIG_FILE = 'config.json';
+    const HLJS_CDN_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages';
+
+    const DEFAULT_IGNORE_DIRS = ['.git', '__pycache__', '.vscode', 'node_modules'];
+    const DEFAULT_IGNORE_FILES = [
+      'index.html', 'index_2.html', 'index_3.html', 'index_4.html', 'index_5.html',
+      'index_6.html', 'index_7.html', 'index_8.html', 'index_9.html',
+      'build_index.py', 'build_search_index.py',
+      'mksimple.py', 'docs_manager.py', 'docs_manager_2.py', 'docs_manager_3.py',
+      'catalog.json', 'config.json', 'search_index.json',
+      'markdown-viewer.html', 'Caddyfile', 'test_server.py'
+    ];
+
+    const SPECIAL_EXTS = new Set(['md', 'mmd', 'mermaid', 'pdf', 'html', 'htm']);
+
+    const DEFAULT_CODE_LANG_MAP = {
+      sql:  { lang: 'sql',        label: 'SQL Script',       copy: 'Copy SQL' },
+      py:   { lang: 'python',     label: 'Python Script',    copy: 'Copy Python' },
+      sh:   { lang: 'bash',       label: 'Shell Script',     copy: 'Copy Shell' },
+      bash: { lang: 'bash',       label: 'Shell Script',     copy: 'Copy Shell' },
+      ksh:  { lang: 'bash',       label: 'KornShell Script', copy: 'Copy Shell' },
+      rs:   { lang: 'rust',       label: 'Rust Source',      copy: 'Copy Rust' },
+      yaml: { lang: 'yaml',       label: 'YAML File',        copy: 'Copy YAML' },
+      yml:  { lang: 'yaml',       label: 'YAML File',        copy: 'Copy YAML' },
+      json: { lang: 'json',       label: 'JSON File',        copy: 'Copy JSON' },
+      ini:  { lang: 'ini',        label: 'Config File',      copy: 'Copy Config' },
+      conf: { lang: 'ini',        label: 'Config File',      copy: 'Copy Config' },
+      txt:  { lang: 'plaintext',  label: 'Text File',        copy: 'Copy Text', noHighlight: true },
+      log:  { lang: 'plaintext',  label: 'Log File',         copy: 'Copy Log',  noHighlight: true }
+    };
+
+    // Active runtime configuration (defaults merged with config.json)
+    let siteTitle = DEFAULT_SITE_TITLE;
+    let IGNORE_DIRS = new Set(DEFAULT_IGNORE_DIRS);
+    let IGNORE_FILES = new Set(DEFAULT_IGNORE_FILES);
+    let CODE_LANG_MAP = { ...DEFAULT_CODE_LANG_MAP };
+    let ALLOWED_EXTS = new Set([...SPECIAL_EXTS, ...Object.keys(CODE_LANG_MAP)]);
+
+    const loadedHljsLangs = new Map();
+
+    let catalogTree = { folders: {}, files: [] };
+    let activePath = null;
+    let loadRequestId = 0;
+    let currentHistoryIdx = 0;
+
+    // Full-Text Search State
+    let miniSearch = null;
+    let searchDocsMap = new Map();
+    let currentSearchResults = [];
+    let selectedResultIdx = -1;
+
+    const navTree = document.getElementById('nav-tree');
+    const viewer = document.getElementById('viewer');
+    const tocList = document.getElementById('toc-list');
+    const searchBox = document.getElementById('search-box');
+    const searchResultsEl = document.getElementById('search-results');
+    const searchWrapper = document.getElementById('search-wrapper');
+    const fileCounter = document.getElementById('file-counter');
+    const mdThemeLink = document.getElementById('md-theme');
+    const hljsThemeLink = document.getElementById('hljs-theme');
+    const dynamicBadgeStyles = document.getElementById('dynamic-badge-styles');
+    const offcanvasCloseBtn = document.getElementById('offcanvas-close-btn');
+    const sidebarEl = document.getElementById('sidebarOffcanvas');
+    const scrollContainer = document.getElementById('scroll-container');
+    const backBtn = document.getElementById('back-btn');
+    const brandHome = document.getElementById('brand-home');
+    const welcomeHeading = document.getElementById('welcome-heading');
+
+    marked.setOptions({ gfm: true, breaks: false });
+
+    function sanitizeExtKey(rawExt) {
+      return String(rawExt || '').trim().replace(/^\.+/, '').toLowerCase();
+    }
+
+    function sanitizeCssColor(val) {
+      const s = String(val || '').trim();
+      return /^[#a-zA-Z0-9(),.\s%-]+$/.test(s) ? s : '';
+    }
+
+    function applySiteBranding(title) {
+      siteTitle = (title && String(title).trim()) ? String(title).trim() : DEFAULT_SITE_TITLE;
+      brandHome.textContent = `📚 ${siteTitle}`;
+      if (welcomeHeading) {
+        welcomeHeading.textContent = `Welcome to ${siteTitle}`;
+      }
+      if (!activePath) {
+        document.title = siteTitle;
+      }
+    }
+
+    function applyConfig(cfg) {
+      siteTitle = DEFAULT_SITE_TITLE;
+      IGNORE_DIRS = new Set(DEFAULT_IGNORE_DIRS);
+      IGNORE_FILES = new Set(DEFAULT_IGNORE_FILES);
+      CODE_LANG_MAP = {};
+      for (const [k, v] of Object.entries(DEFAULT_CODE_LANG_MAP)) {
+        CODE_LANG_MAP[k] = { ...v };
+      }
+
+      const cssRules = [];
+
+      if (cfg && typeof cfg === 'object' && !Array.isArray(cfg)) {
+        if (cfg.site && typeof cfg.site.title === 'string' && cfg.site.title.trim()) {
+          siteTitle = cfg.site.title.trim();
+        }
+        if (Array.isArray(cfg.ignore_dirs)) {
+          cfg.ignore_dirs.forEach(d => {
+            if (typeof d === 'string' && d.trim()) IGNORE_DIRS.add(d.trim());
+          });
+        }
+        if (Array.isArray(cfg.ignore_files)) {
+          cfg.ignore_files.forEach(f => {
+            if (typeof f === 'string' && f.trim()) IGNORE_FILES.add(f.trim());
+          });
+        }
+        if (cfg.extensions && typeof cfg.extensions === 'object' && !Array.isArray(cfg.extensions)) {
+          for (const [rawKey, entry] of Object.entries(cfg.extensions)) {
+            const ext = sanitizeExtKey(rawKey);
+            if (!ext || !/^[a-z0-9_+-]+$/.test(ext)) continue;
+
+            if (entry === false || entry === null) {
+              delete CODE_LANG_MAP[ext];
+              continue;
+            }
+            if (typeof entry === 'string') {
+              const lang = entry.trim() || 'plaintext';
+              CODE_LANG_MAP[ext] = {
+                lang,
+                label: `${ext.toUpperCase()} File`,
+                copy: `Copy ${ext.toUpperCase()}`,
+                noHighlight: lang === 'plaintext'
+              };
+            } else if (typeof entry === 'object') {
+              const base = CODE_LANG_MAP[ext] || {};
+              const lang = typeof entry.lang === 'string' && entry.lang.trim() ? entry.lang.trim() : (base.lang || 'plaintext');
+              const label = typeof entry.label === 'string' && entry.label.trim() ? entry.label.trim() : (base.label || `${ext.toUpperCase()} File`);
+              const copy = typeof entry.copy === 'string' && entry.copy.trim() ? entry.copy.trim() : (base.copy || `Copy ${ext.toUpperCase()}`);
+              const noHighlight = typeof entry.noHighlight === 'boolean' ? entry.noHighlight : Boolean(base.noHighlight);
+              CODE_LANG_MAP[ext] = { lang, label, copy, noHighlight };
+
+              if (entry.badge && typeof entry.badge === 'object') {
+                const bg = sanitizeCssColor(entry.badge.bg);
+                const color = sanitizeCssColor(entry.badge.color);
+                if (bg || color) {
+                  const parts = [];
+                  if (bg) parts.push(`background: ${bg};`);
+                  if (color) parts.push(`color: ${color};`);
+                  cssRules.push(`.badge-${CSS.escape(ext)} { ${parts.join(' ')} }`);
+                }
+              }
+            }
+          }
+        }
+      }
+
+      ALLOWED_EXTS = new Set([...SPECIAL_EXTS, ...Object.keys(CODE_LANG_MAP)]);
+      dynamicBadgeStyles.textContent = cssRules.join('\n');
+      applySiteBranding(siteTitle);
+    }
+
+    function ensureHljsLanguage(lang) {
+      if (!lang || lang === 'plaintext' || typeof hljs === 'undefined') return Promise.resolve(false);
+      if (hljs.getLanguage(lang)) return Promise.resolve(true);
+      if (loadedHljsLangs.has(lang)) return loadedHljsLangs.get(lang);
+      if (!/^[a-z0-9_-]+$/i.test(lang)) return Promise.resolve(false);
+
+      const promise = new Promise((resolve) => {
+        const script = document.createElement('script');
+        script.src = `${HLJS_CDN_BASE}/${encodeURIComponent(lang)}.min.js`;
+        script.async = true;
+        script.onload = () => resolve(Boolean(hljs.getLanguage(lang)));
+        script.onerror = () => resolve(false);
+        document.head.appendChild(script);
+      });
+      loadedHljsLangs.set(lang, promise);
+      return promise;
+    }
+
+    // Initialize Mermaid without auto-scanning DOM until Markdown or .mmd renders
+    function configureMermaid(dark) {
+      if (typeof mermaid === 'undefined') return;
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: dark ? 'dark' : 'default',
+        securityLevel: 'loose'
+      });
+    }
+
+    // Render or re-render all Mermaid blocks in the viewer (supports live theme switching)
+    async function renderMermaidDiagrams() {
+      if (typeof mermaid === 'undefined') return;
+
+      viewer.querySelectorAll('pre code.language-mermaid').forEach((codeEl) => {
+        const pre = codeEl.closest('pre');
+        const container = document.createElement('div');
+        container.className = 'mermaid-diagram';
+        container.dataset.mermaidSource = codeEl.textContent.trim();
+        pre.replaceWith(container);
+      });
+
+      const diagrams = viewer.querySelectorAll('.mermaid-diagram');
+      if (diagrams.length === 0) return;
+
+      configureMermaid(isDark);
+
+      for (let i = 0; i < diagrams.length; i++) {
+        const el = diagrams[i];
+        const source = el.dataset.mermaidSource;
+        if (!source) continue;
+        try {
+          const id = `mermaid-svg-${Date.now()}-${i}`;
+          const { svg } = await mermaid.render(id, source);
+          el.innerHTML = svg;
+        } catch (err) {
+          el.innerHTML = `<div class="mermaid-error"><strong>Mermaid syntax error:</strong><pre><code>${escapeHtml(err.message || String(err))}</code></pre></div>`;
+        }
+      }
+    }
+
+    // 1. Theme Handling (Follows Browser/OS Preference by Default)
+    function applyTheme(dark) {
+      document.body.classList.toggle('dark-mode', dark);
+      offcanvasCloseBtn.classList.toggle('btn-close-white', dark);
+      mdThemeLink.href = dark
+        ? 'https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/5.5.1/github-markdown-dark.min.css'
+        : 'https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/5.5.1/github-markdown-light.min.css';
+      hljsThemeLink.href = dark
+        ? 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css'
+        : 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css';
+      configureMermaid(dark);
+      renderMermaidDiagrams();
+    }
+
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    let isDark = prefersDark.matches;
+    applyTheme(isDark);
+
+    prefersDark.addEventListener('change', (e) => {
+      isDark = e.matches;
+      applyTheme(isDark);
+    });
+
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      isDark = !isDark;
+      applyTheme(isDark);
+    });
+
+    function encodeRelPath(relPath) {
+      return relPath.split('/').map(encodeURIComponent).join('/');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function badgeClassFor(type) {
+      const safe = String(type || '').toLowerCase().replace(/[^a-z0-9_-]/g, '');
+      return safe ? `badge-ext badge-${safe}` : 'badge-ext';
+    }
+
+    // Generate GitHub-compatible heading slug IDs (e.g. "My Section!" -> "my-section")
+    function slugifyHeading(text, seenSlugs) {
+      let base = text
+        .toLowerCase()
+        .trim()
+        .replace(/[^\w\s-]/g, '')
+        .replace(/\s+/g, '-')
+        .replace(/-+/g, '-')
+        .replace(/^-|-$/g, '') || 'section';
+
+      let slug = base;
+      let counter = 1;
+      while (seenSlugs.has(slug)) {
+        slug = `${base}-${counter++}`;
+      }
+      seenSlugs.add(slug);
+      return slug;
+    }
+
+    // Resolve relative file path against current active document path
+    function resolveRelativePath(baseDocPath, targetHref) {
+      const cleanHref = decodeURIComponent(targetHref.split('#')[0].split('?')[0]);
+      if (!cleanHref) return baseDocPath;
+      if (cleanHref.startsWith('/')) return cleanHref.replace(/^\/+/, '');
+
+      const baseParts = baseDocPath ? baseDocPath.split('/').slice(0, -1) : [];
+      const relParts = cleanHref.split('/');
+      const stack = [...baseParts];
+
+      for (const part of relParts) {
+        if (!part || part === '.') continue;
+        if (part === '..') {
+          stack.pop();
+        } else {
+          stack.push(part);
+        }
+      }
+      return stack.join('/');
+    }
+
+    // Smooth-scroll inside the center reading panel to a heading/anchor
+    function scrollToAnchor(hash) {
+      if (!hash) return false;
+      const rawId = decodeURIComponent(hash.replace(/^#/, ''));
+      if (!rawId) return false;
+
+      const target =
+        document.getElementById(rawId) ||
+        document.getElementById(rawId.toLowerCase()) ||
+        viewer.querySelector(`[name="${CSS.escape(rawId)}"]`);
+
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return true;
+      }
+      return false;
+    }
+
+    // SPA History & URL Helpers (?doc=path/to/file.md#section)
+    function buildItemFromPath(relPath) {
+      if (!relPath) return null;
+      const cleanPath = String(relPath).replace(/^\/+/, '').replace(/\\/g, '/');
+      if (!cleanPath || cleanPath.includes('..')) return null;
+      const filename = cleanPath.split('/').pop() || '';
+      if (!filename || IGNORE_FILES.has(filename)) return null;
+      const dotIdx = filename.lastIndexOf('.');
+      if (dotIdx === -1) return null;
+      const ext = filename.slice(dotIdx + 1).toLowerCase();
+      if (!ALLOWED_EXTS.has(ext)) return null;
+      return {
+        title: filename.slice(0, dotIdx),
+        filename,
+        path: cleanPath,
+        type: ext
+      };
+    }
+
+    function normalizeHash(hash) {
+      if (!hash) return '';
+      const trimmed = String(hash).trim();
+      if (!trimmed || trimmed === '#') return '';
+      return trimmed.startsWith('#') ? trimmed : `#${trimmed}`;
+    }
+
+    function buildDocUrl(relPath, hash = null) {
+      const basePath = window.location.pathname || '/';
+      const normalizedHash = normalizeHash(hash);
+      if (!relPath || relPath.toLowerCase() === 'index.md') {
+        return `${basePath}${normalizedHash}`;
+      }
+      return `${basePath}?doc=${encodeRelPath(relPath)}${normalizedHash}`;
+    }
+
+    function updatePageTitle(item) {
+      if (!item || item.path.toLowerCase() === 'index.md') {
+        document.title = siteTitle;
+      } else {
+        document.title = `${item.title} — ${siteTitle}`;
+      }
+    }
+
+    function updateBackButtonState() {
+      if (backBtn) backBtn.disabled = currentHistoryIdx <= 0;
+    }
+
+    function syncHistory(item, targetHash = null, historyMode = 'push') {
+      updatePageTitle(item);
+      if (historyMode === 'none') {
+        updateBackButtonState();
+        return;
+      }
+
+      const normalizedHash = normalizeHash(targetHash);
+      const nextUrl = buildDocUrl(item.path, normalizedHash);
+      const currentUrl = window.location.pathname + window.location.search + window.location.hash;
+
+      if (historyMode === 'replace') {
+        currentHistoryIdx = typeof history.state?.idx === 'number' ? history.state.idx : 0;
+        history.replaceState({ path: item.path, hash: normalizedHash || null, idx: currentHistoryIdx }, '', nextUrl);
+      } else if (historyMode === 'push' && nextUrl !== currentUrl) {
+        currentHistoryIdx += 1;
+        history.pushState({ path: item.path, hash: normalizedHash || null, idx: currentHistoryIdx }, '', nextUrl);
+      }
+      updateBackButtonState();
+    }
+
+    function navigateToAnchor(hash) {
+      const normalizedHash = normalizeHash(hash);
+      if (!normalizedHash) return;
+      scrollToAnchor(normalizedHash);
+      if (activePath) {
+        const currentItem = buildItemFromPath(activePath);
+        if (currentItem) syncHistory(currentItem, normalizedHash, 'push');
+      }
+    }
+
+    // Intercept clicks inside rendered Markdown (same-page #anchors, relative docs, external URLs)
+    viewer.addEventListener('click', async (e) => {
+      const anchor = e.target.closest('a');
+      if (!anchor) return;
+
+      const href = anchor.getAttribute('href');
+      if (!href) return;
+
+      // 1. Same-page #anchor link (TOC or manual anchor)
+      if (href.startsWith('#')) {
+        e.preventDefault();
+        navigateToAnchor(href);
+        return;
+      }
+
+      // 2. External link -> open in new tab safely
+      if (/^(https?:|mailto:|tel:)/i.test(href)) {
+        anchor.setAttribute('target', '_blank');
+        anchor.setAttribute('rel', 'noopener noreferrer');
+        return;
+      }
+
+      // 3. Relative link to another doc/script
+      const [relPart, hashPart] = href.split('#');
+      const resolvedPath = resolveRelativePath(activePath || '', relPart);
+      const targetItem = buildItemFromPath(resolvedPath);
+
+      if (targetItem) {
+        e.preventDefault();
+        const targetHash = hashPart ? `#${hashPart}` : null;
+        if (e.metaKey || e.ctrlKey || e.shiftKey) {
+          window.open(buildDocUrl(targetItem.path, targetHash), '_blank', 'noopener');
+          return;
+        }
+        expandPathInSidebar(targetItem.path);
+        await loadItem(targetItem, null, targetHash);
+      }
+    });
+
+    // 2. Load Configuration & Full-Text Search Index (config.json)
+    async function loadConfigAndIndex() {
+      try {
+        const res = await fetch(`${CONFIG_FILE}?t=${Date.now()}`, { cache: 'no-cache' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        // Support both unified config.json ({ site, extensions, ..., documents: [...] })
+        // and legacy search_index.json array ([...])
+        let docs = [];
+        if (Array.isArray(data)) {
+          applyConfig(null);
+          docs = data;
+        } else if (data && typeof data === 'object') {
+          applyConfig(data);
+          docs = Array.isArray(data.documents) ? data.documents : [];
+        } else {
+          applyConfig(null);
+        }
+
+        searchDocsMap.clear();
+        docs.forEach(d => searchDocsMap.set(d.id, d));
+
+        if (docs.length > 0) {
+          miniSearch = new MiniSearch({
+            fields: ['title', 'headings', 'folder', 'body'],
+            storeFields: ['title', 'filename', 'path', 'folder', 'type', 'headings', 'body'],
+            searchOptions: {
+              boost: { title: 4, headings: 2.5, folder: 1.5, body: 1 },
+              prefix: true,
+              fuzzy: 0.2,
+              combineWith: 'AND'
+            }
+          });
+
+          miniSearch.addAll(docs);
+          searchBox.placeholder = `Search ${docs.length} docs & scripts... ( / )`;
+        } else {
+          miniSearch = null;
+          searchBox.placeholder = 'Filter filenames... ( / )';
+        }
+      } catch (err) {
+        console.warn(`${CONFIG_FILE} unavailable, using defaults and filename filter fallback:`, err.message);
+        applyConfig(null);
+        searchDocsMap.clear();
+        miniSearch = null;
+        searchBox.placeholder = 'Filter filenames... ( / )';
+      }
+    }
+
+    // Build highlighted snippet around matched query terms
+    function buildSnippet(doc, query) {
+      const terms = query.trim().toLowerCase().split(/\s+/).filter(t => t.length > 1);
+      const sourceText = doc.body || doc.headings || '';
+      if (!sourceText) return `<em>${escapeHtml(doc.type.toUpperCase())} file in ${escapeHtml(doc.folder)}</em>`;
+
+      const lower = sourceText.toLowerCase();
+      let bestPos = -1;
+      for (const term of terms) {
+        const idx = lower.indexOf(term);
+        if (idx !== -1 && (bestPos === -1 || idx < bestPos)) {
+          bestPos = idx;
+        }
+      }
+
+      const start = bestPos === -1 ? 0 : Math.max(0, bestPos - 55);
+      const end = Math.min(sourceText.length, start + 170);
+      let slice = sourceText.slice(start, end);
+      if (start > 0) slice = '…' + slice;
+      if (end < sourceText.length) slice = slice + '…';
+
+      let escaped = escapeHtml(slice);
+      if (terms.length > 0) {
+        const pattern = new RegExp(`(${terms.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi');
+        escaped = escaped.replace(pattern, '<mark>$1</mark>');
+      }
+      return escaped;
+    }
+
+    function highlightTitle(title, query) {
+      const terms = query.trim().split(/\s+/).filter(t => t.length > 1);
+      let escaped = escapeHtml(title);
+      if (terms.length > 0) {
+        const pattern = new RegExp(`(${terms.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi');
+        escaped = escaped.replace(pattern, '<mark>$1</mark>');
+      }
+      return escaped;
+    }
+
+    // Render Full-Text Search Results Dropdown
+    function handleFullTextSearch(query) {
+      const trimmed = query.trim();
+      if (!trimmed) {
+        searchResultsEl.classList.remove('show');
+        currentSearchResults = [];
+        selectedResultIdx = -1;
+        renderTree(catalogTree, '');
+        return;
+      }
+
+      if (!miniSearch) {
+        renderTree(catalogTree, trimmed);
+        if (window.innerWidth < 992) {
+          bootstrap.Offcanvas.getOrCreateInstance(sidebarEl).show();
+        }
+        return;
+      }
+
+      let hits = miniSearch.search(trimmed);
+      if (hits.length === 0 && trimmed.includes(' ')) {
+        hits = miniSearch.search(trimmed, { combineWith: 'OR' });
+      }
+
+      currentSearchResults = hits.slice(0, 25);
+      selectedResultIdx = currentSearchResults.length > 0 ? 0 : -1;
+
+      if (currentSearchResults.length === 0) {
+        searchResultsEl.innerHTML = `
+          <div class="search-meta-bar"><span>0 matches for "${escapeHtml(trimmed)}"</span></div>
+          <div class="p-3 text-center" style="font-size:0.85rem;color:var(--text-muted);">No matching documents or scripts found.</div>
+        `;
+        searchResultsEl.classList.add('show');
+        return;
+      }
+
+      const headerHtml = `
+        <div class="search-meta-bar">
+          <span>${hits.length} match${hits.length === 1 ? '' : 'es'} (showing top ${currentSearchResults.length})</span>
+          <span class="d-none d-sm-inline">↑↓ navigate · Enter open · Esc close</span>
+        </div>
+      `;
+
+      const itemsHtml = currentSearchResults.map((hit, idx) => {
+        const doc = searchDocsMap.get(hit.id);
+        return `
+          <div class="search-result-item ${idx === 0 ? 'selected' : ''}" data-idx="${idx}">
+            <div class="search-result-header">
+              <span class="${badgeClassFor(doc.type)}">${escapeHtml(doc.type)}</span>
+              <span class="search-result-title">${highlightTitle(doc.title, trimmed)}</span>
+            </div>
+            <div class="search-result-path">📁 ${escapeHtml(doc.folder)} / ${escapeHtml(doc.filename)}</div>
+            <div class="search-result-snippet">${buildSnippet(doc, trimmed)}</div>
+          </div>
+        `;
+      }).join('');
+
+      searchResultsEl.innerHTML = headerHtml + itemsHtml;
+      searchResultsEl.classList.add('show');
+
+      searchResultsEl.querySelectorAll('.search-result-item').forEach(el => {
+        el.addEventListener('click', () => {
+          const idx = Number(el.dataset.idx);
+          openSearchResult(idx);
+        });
+      });
+    }
+
+    function openSearchResult(idx) {
+      const hit = currentSearchResults[idx];
+      if (!hit) return;
+      const doc = searchDocsMap.get(hit.id);
+      if (!doc) return;
+
+      searchResultsEl.classList.remove('show');
+      searchBox.blur();
+      expandPathInSidebar(doc.path);
+      loadItem({
+        title: doc.title,
+        filename: doc.filename,
+        path: doc.path,
+        type: doc.type
+      });
+    }
+
+    // Auto-expand parent folders in left tree when a search result or relative link is opened
+    function expandPathInSidebar(relPath) {
+      const parts = relPath.split('/');
+      if (parts.length <= 1) return;
+      let prefix = '';
+      for (let i = 0; i < parts.length - 1; i++) {
+        prefix = prefix ? `${prefix}/${parts[i]}` : parts[i];
+        const folderEl = navTree.querySelector(`.folder-node[data-folder-path="${CSS.escape(prefix)}"]`);
+        if (folderEl) folderEl.classList.add('open');
+      }
+    }
+
+    // 3. Recursively Crawl JSON Directory Listings
+    async function crawlCaddyDir(relPath = '') {
+      const baseUrl = relPath ? `${encodeRelPath(relPath)}/` : './';
+      // Distinct query string + no-store prevents browser/proxy HTTP cache from returning cached index.html for './'
+      const url = `${baseUrl}?_browse=1&t=${Date.now()}`;
+      const res = await fetch(url, {
+        headers: { 'Accept': 'application/json' },
+        cache: 'no-store'
+      });
+
+      if (!res.ok) throw new Error(`HTTP ${res.status} on ${baseUrl}`);
+
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        throw new Error(`Expected JSON from ${baseUrl} (got "${contentType || 'none'}") — check that "file_server browse" with @json_browse is enabled in your Caddyfile.`);
+      }
+
+      const entries = await res.json();
+      const node = { folders: {}, files: [] };
+
+      entries.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+      const folderPromises = [];
+
+      for (const entry of entries) {
+        const cleanName = entry.name.replace(/\/$/, '');
+        if (!cleanName || cleanName.startsWith('.')) continue;
+
+        const childRelPath = relPath ? `${relPath}/${cleanName}` : cleanName;
+
+        if (entry.is_dir) {
+          if (IGNORE_DIRS.has(cleanName)) continue;
+          folderPromises.push(
+            crawlCaddyDir(childRelPath).then(childNode => {
+              if (childNode.files.length > 0 || Object.keys(childNode.folders).length > 0) {
+                node.folders[cleanName] = childNode;
+              }
+            })
+          );
+        } else {
+          if (IGNORE_FILES.has(cleanName)) continue;
+          const dotIdx = cleanName.lastIndexOf('.');
+          if (dotIdx === -1) continue;
+
+          const ext = cleanName.slice(dotIdx + 1).toLowerCase();
+          if (ALLOWED_EXTS.has(ext)) {
+            node.files.push({
+              title: cleanName.slice(0, dotIdx),
+              filename: cleanName,
+              path: childRelPath,
+              type: ext
+            });
+          }
+        }
+      }
+
+      await Promise.all(folderPromises);
+      return node;
+    }
+
+    function buildTreeFromSearchIndex(docs) {
+      const root = { folders: {}, files: [] };
+      for (const doc of docs) {
+        if (!doc || !doc.path) continue;
+        const parts = doc.path.split('/');
+        let curr = root;
+        for (let i = 0; i < parts.length - 1; i++) {
+          const dir = parts[i];
+          if (!curr.folders[dir]) curr.folders[dir] = { folders: {}, files: [] };
+          curr = curr.folders[dir];
+        }
+        curr.files.push({
+          title: doc.title,
+          filename: doc.filename,
+          path: doc.path,
+          type: doc.type
+        });
+      }
+      const sortNode = (n) => {
+        n.files.sort((a, b) => a.filename.localeCompare(b.filename, undefined, { sensitivity: 'base' }));
+        Object.values(n.folders).forEach(sortNode);
+      };
+      sortNode(root);
+      return root;
+    }
+
+    // 4. Startup / Rescan
+    async function init() {
+      fileCounter.textContent = 'Scanning...';
+      try {
+        // Load config.json first so custom extensions & ignore rules apply before crawling directories
+        await loadConfigAndIndex();
+        const treeResult = await crawlCaddyDir('').catch(err => ({ __error: err }));
+
+        let tree;
+        if (treeResult && !treeResult.__error) {
+          tree = treeResult;
+        } else if (searchDocsMap.size > 0) {
+          console.warn(`JSON directory browse unavailable, falling back to ${CONFIG_FILE}:`, treeResult?.__error?.message);
+          tree = buildTreeFromSearchIndex(searchDocsMap.values());
+        } else {
+          throw treeResult?.__error || new Error(`Unable to load directory listing or ${CONFIG_FILE}`);
+        }
+
+        catalogTree = tree;
+        const total = countNodeFiles(catalogTree);
+        fileCounter.textContent = `${total} files`;
+
+        const homeDoc = catalogTree.files.find(f => f.filename.toLowerCase() === 'index.md');
+        const params = new URLSearchParams(window.location.search);
+        const requestedDoc = buildItemFromPath(params.get('doc'));
+        const initialHash = window.location.hash || null;
+
+        if (!activePath) {
+          const initialDoc = requestedDoc || homeDoc;
+          if (initialDoc) {
+            activePath = initialDoc.path;
+            renderTree(catalogTree, '');
+            expandPathInSidebar(initialDoc.path);
+            await loadItem(initialDoc, null, initialHash, { historyMode: 'replace' });
+          } else {
+            renderTree(catalogTree, '');
+          }
+        } else {
+          renderTree(catalogTree, '');
+          expandPathInSidebar(activePath);
+        }
+      } catch (err) {
+        fileCounter.textContent = 'Error';
+        viewer.innerHTML = `<h2>⚠️ Could not load directory listing</h2>
+          <p>Ensure your server or <code>Caddyfile</code> has JSON directory browsing enabled, or generate <code>${CONFIG_FILE}</code>.</p>
+          <pre><code>${escapeHtml(err.message)}</code></pre>`;
+      }
+    }
+
+    document.getElementById('reload-btn').addEventListener('click', init);
+
+    function filterTree(node, query) {
+      if (!query) return node;
+      const result = { folders: {}, files: [] };
+
+      result.files = node.files.filter(f =>
+        f.title.toLowerCase().includes(query) || f.path.toLowerCase().includes(query)
+      );
+
+      for (const [name, child] of Object.entries(node.folders)) {
+        if (name.toLowerCase().includes(query)) {
+          result.folders[name] = child;
+        } else {
+          const filteredChild = filterTree(child, query);
+          if (filteredChild.files.length > 0 || Object.keys(filteredChild.folders).length > 0) {
+            result.folders[name] = filteredChild;
+          }
+        }
+      }
+      return result;
+    }
+
+    function countNodeFiles(node, excludeIndex = false) {
+      let count = excludeIndex
+        ? node.files.filter(f => f.filename.toLowerCase() !== 'index.md').length
+        : node.files.length;
+      for (const sub of Object.values(node.folders)) {
+        count += countNodeFiles(sub, excludeIndex);
+      }
+      return count;
+    }
+
+    // 5. Render Collapsible Folder Tree
+    function renderTree(treeData, filter = '') {
+      navTree.innerHTML = '';
+      const query = filter.trim().toLowerCase();
+      const filtered = filterTree(treeData, query);
+      buildNodeDOM(filtered, navTree, 0, query.length > 0, '');
+    }
+
+    function buildNodeDOM(node, container, depth, autoExpand, currentFolderPath) {
+      const sortedFolders = Object.keys(node.folders).sort((a, b) =>
+        a.localeCompare(b, undefined, { sensitivity: 'base' })
+      );
+
+      for (const folderName of sortedFolders) {
+        const childNode = node.folders[folderName];
+        const nextPath = currentFolderPath ? `${currentFolderPath}/${folderName}` : folderName;
+        const folderIndexDoc = childNode.files.find(f => f.filename.toLowerCase() === 'index.md');
+        const hasOtherChildren = childNode.files.some(f => f !== folderIndexDoc) || Object.keys(childNode.folders).length > 0;
+        const visibleChildCount = countNodeFiles(childNode, true);
+
+        const folderDiv = document.createElement('div');
+        folderDiv.className = 'folder-node' + (autoExpand && hasOtherChildren ? ' open' : '');
+        folderDiv.dataset.folderPath = nextPath;
+
+        const header = document.createElement('div');
+        header.className = 'folder-header' + (folderIndexDoc && activePath === folderIndexDoc.path ? ' active' : '');
+        header.style.paddingLeft = `${12 + depth * 14}px`;
+        header.title = folderIndexDoc ? `${folderName} (opens ${folderIndexDoc.path})` : folderName;
+        if (folderIndexDoc) header.dataset.indexPath = folderIndexDoc.path;
+        header.innerHTML = `
+          <span class="folder-arrow"${hasOtherChildren ? '' : ' style="visibility:hidden"'}>▶</span>
+          <span class="folder-name">📁 ${escapeHtml(folderName)}</span>
+          ${visibleChildCount > 0 ? `<span class="folder-count">${visibleChildCount}</span>` : ''}
+        `;
+        header.onclick = (e) => {
+          const clickedArrow = Boolean(e.target.closest('.folder-arrow'));
+          if (!hasOtherChildren) {
+            if (folderIndexDoc) {
+              loadItem(folderIndexDoc);
+              const bsOffcanvas = bootstrap.Offcanvas.getInstance(sidebarEl);
+              if (bsOffcanvas) bsOffcanvas.hide();
+            }
+            return;
+          }
+
+          if (!folderIndexDoc || clickedArrow) {
+            folderDiv.classList.toggle('open');
+            return;
+          }
+
+          const isAlreadyActive = activePath === folderIndexDoc.path;
+          if (folderDiv.classList.contains('open') && isAlreadyActive) {
+            folderDiv.classList.remove('open');
+          } else {
+            folderDiv.classList.add('open');
+            loadItem(folderIndexDoc);
+          }
+        };
+
+        const childrenDiv = document.createElement('div');
+        childrenDiv.className = 'folder-children';
+
+        if (hasOtherChildren) {
+          buildNodeDOM(childNode, childrenDiv, depth + 1, autoExpand, nextPath);
+        }
+
+        folderDiv.appendChild(header);
+        if (hasOtherChildren) {
+          folderDiv.appendChild(childrenDiv);
+        }
+        container.appendChild(folderDiv);
+      }
+
+      node.files.forEach(item => {
+        // Hide index.md from the sidebar listing (root opens via navbar brand/home, subfolders via folder click)
+        if (item.filename.toLowerCase() === 'index.md') return;
+
+        const link = document.createElement('div');
+        link.className = 'nav-item-doc' + (activePath === item.path ? ' active' : '');
+        link.dataset.path = item.path;
+        link.style.paddingLeft = `${16 + depth * 14}px`;
+        link.title = item.filename;
+        link.innerHTML = `<span class="${badgeClassFor(item.type)}">${escapeHtml(item.type)}</span> <span>${escapeHtml(item.title)}</span>`;
+        link.onclick = () => {
+          loadItem(item, link);
+          const bsOffcanvas = bootstrap.Offcanvas.getInstance(sidebarEl);
+          if (bsOffcanvas) bsOffcanvas.hide();
+        };
+        container.appendChild(link);
+      });
+    }
+
+    function toggleAllFolders(open) {
+      document.querySelectorAll('.folder-node').forEach(el => {
+        el.classList.toggle('open', open);
+      });
+    }
+
+    // 6. Dynamically Load Selected File
+    async function loadItem(item, clickedEl = null, targetHash = null, options = {}) {
+      const { historyMode = 'push' } = options;
+      const reqId = ++loadRequestId;
+
+      activePath = item.path;
+      let activeNavEl = clickedEl;
+      document.querySelectorAll('.nav-item-doc').forEach(el => {
+        const isMatch = el.dataset.path === item.path;
+        el.classList.toggle('active', isMatch);
+        if (isMatch) activeNavEl = el;
+      });
+      document.querySelectorAll('.folder-header[data-index-path]').forEach(el => {
+        const isMatch = el.dataset.indexPath === item.path;
+        el.classList.toggle('active', isMatch);
+        if (isMatch && !activeNavEl) activeNavEl = el;
+      });
+      if (activeNavEl && (window.innerWidth >= 992 || sidebarEl.classList.contains('show'))) {
+        activeNavEl.scrollIntoView({ block: 'nearest' });
+      }
+      scrollContainer.scrollTop = 0;
+
+      syncHistory(item, targetHash, historyMode);
+
+      const encodedPath = encodeRelPath(item.path);
+
+      if (item.type === 'pdf') {
+        viewer.innerHTML = `
+          <h1>${escapeHtml(item.title)}</h1>
+          <div class="action-bar">
+            <a href="${encodedPath}" target="_blank" rel="noopener noreferrer" class="btn-action">↗ Open PDF in New Tab</a>
+            <a href="${encodedPath}" download="${escapeHtml(item.filename)}" class="btn-action">💾 Download PDF</a>
+          </div>
+          <iframe src="${encodedPath}" class="pdf-frame"></iframe>
+        `;
+        tocList.innerHTML = '<span style="font-size:0.8rem;color:var(--text-muted);">PDF Document</span>';
+        return;
+      }
+
+      if (item.type === 'html' || item.type === 'htm') {
+        viewer.innerHTML = `
+          <h1>${escapeHtml(item.title)}</h1>
+          <div class="action-bar">
+            <a href="${encodedPath}" target="_blank" rel="noopener noreferrer" class="btn-action">↗ Open HTML in New Tab</a>
+            <a href="${encodedPath}" download="${escapeHtml(item.filename)}" class="btn-action">💾 Download HTML</a>
+          </div>
+          <iframe src="${encodedPath}" class="pdf-frame" sandbox="allow-scripts"></iframe>
+        `;
+        tocList.innerHTML = '<span style="font-size:0.8rem;color:var(--text-muted);">HTML Document</span>';
+        return;
+      }
+
+      try {
+        const res = await fetch(encodedPath, { cache: 'no-cache' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        if (reqId !== loadRequestId) return;
+
+        if (item.type === 'mmd' || item.type === 'mermaid') {
+          viewer.innerHTML = `
+            <h1>${escapeHtml(item.title)}</h1>
+            <div class="action-bar">
+              <a href="${encodedPath}" download="${escapeHtml(item.filename)}" class="btn-action">💾 Download ${escapeHtml(item.filename)}</a>
+              <button type="button" class="btn-action" id="copy-code-btn">📋 Copy Mermaid</button>
+            </div>
+            <div class="mermaid-diagram" id="mermaid-standalone"></div>
+          `;
+          document.getElementById('copy-code-btn')?.addEventListener('click', copyMermaidSource);
+          const diagramEl = document.getElementById('mermaid-standalone');
+          diagramEl.dataset.mermaidSource = text.trim();
+          await renderMermaidDiagrams();
+          tocList.innerHTML = '<span style="font-size:0.8rem;color:var(--text-muted);">Mermaid Diagram</span>';
+        } else if (item.type === 'md') {
+          // Replace standalone [TOC] or [[_TOC_]] markers with placeholder before parsing
+          const preprocessed = text.replace(/^\s*(?:\[TOC\]|\[\[_TOC_\]\])\s*$/gim, '<div data-inline-toc="true"></div>');
+          const cleanHtml = DOMPurify.sanitize(marked.parse(preprocessed), {
+            ADD_ATTR: ['data-inline-toc']
+          });
+          viewer.innerHTML = cleanHtml;
+          await renderMermaidDiagrams();
+          if (reqId !== loadRequestId) return;
+          viewer.querySelectorAll('pre code').forEach(block => hljs.highlightElement(block));
+          buildRightTOC();
+          renderInlineTOC();
+          if (targetHash) scrollToAnchor(targetHash);
+        } else {
+          const langCfg = CODE_LANG_MAP[item.type] || {
+            lang: 'plaintext',
+            label: `${item.type.toUpperCase()} File`,
+            copy: `Copy ${item.type.toUpperCase()}`,
+            noHighlight: true
+          };
+          const copyLabel = `📋 ${langCfg.copy}`;
+          const codeClasses = langCfg.noHighlight
+            ? 'language-plaintext nohighlight'
+            : `language-${langCfg.lang.replace(/[^a-z0-9_-]/gi, '')}`;
+
+          viewer.innerHTML = `
+            <h1>${escapeHtml(item.title)}</h1>
+            <div class="action-bar">
+              <a href="${encodedPath}" download="${escapeHtml(item.filename)}" class="btn-action">💾 Download ${escapeHtml(item.filename)}</a>
+              <button type="button" class="btn-action" id="copy-code-btn">${escapeHtml(copyLabel)}</button>
+            </div>
+            <pre><code class="${codeClasses}" id="code-target"></code></pre>
+          `;
+          const copyBtn = document.getElementById('copy-code-btn');
+          copyBtn?.addEventListener('click', () => copyCode(copyLabel));
+
+          const codeBlock = document.getElementById('code-target');
+          codeBlock.textContent = text;
+          tocList.innerHTML = `<span style="font-size:0.8rem;color:var(--text-muted);">${escapeHtml(langCfg.label)}</span>`;
+
+          if (!langCfg.noHighlight) {
+            const ready = await ensureHljsLanguage(langCfg.lang);
+            if (reqId !== loadRequestId) return;
+            if (ready) {
+              hljs.highlightElement(codeBlock);
+            }
+          }
+        }
+      } catch (err) {
+        if (reqId !== loadRequestId) return;
+        viewer.innerHTML = `<h2>Error loading file</h2><p>${escapeHtml(err.message)}</p>`;
+      }
+    }
+
+    // 7. Build Right-Panel TOC & Assign GitHub-Style Heading Slugs
+    function buildRightTOC() {
+      tocList.innerHTML = '';
+      const seenSlugs = new Set();
+
+      // Assign GitHub-style slug IDs to all headings (H1-H4) so manual #anchor links always resolve
+      viewer.querySelectorAll('h1, h2, h3, h4').forEach((h) => {
+        h.id = slugifyHeading(h.textContent, seenSlugs);
+      });
+
+      const tocHeadings = viewer.querySelectorAll('h2, h3');
+      if (tocHeadings.length === 0) {
+        tocList.innerHTML = '<span style="font-size:0.8rem;color:var(--text-muted);">No sub-sections</span>';
+        return;
+      }
+
+      tocHeadings.forEach((h) => {
+        const a = document.createElement('a');
+        a.href = '#' + h.id;
+        a.textContent = h.textContent;
+        a.className = `toc-link toc-${h.tagName.toLowerCase()}`;
+        a.addEventListener('click', (e) => {
+          e.preventDefault();
+          navigateToAnchor('#' + h.id);
+        });
+        tocList.appendChild(a);
+      });
+    }
+
+    // Render any inline [TOC] / [[_TOC_]] placeholders inside the Markdown body
+    function renderInlineTOC() {
+      const placeholders = viewer.querySelectorAll('[data-inline-toc="true"]');
+      if (placeholders.length === 0) return;
+
+      const tocHeadings = viewer.querySelectorAll('h2, h3');
+      placeholders.forEach((el) => {
+        if (tocHeadings.length === 0) {
+          el.remove();
+          return;
+        }
+        const itemsHtml = Array.from(tocHeadings).map((h) => {
+          const lvl = h.tagName === 'H3' ? 'toc-lvl-3' : 'toc-lvl-2';
+          return `<li class="${lvl}"><a href="#${h.id}">${escapeHtml(h.textContent)}</a></li>`;
+        }).join('');
+
+        el.className = 'inline-toc-box';
+        el.innerHTML = `
+          <div class="inline-toc-title">📑 Table of Contents</div>
+          <ul class="inline-toc-list">${itemsHtml}</ul>
+        `;
+      });
+    }
+
+    function copyCode(resetLabel = '📋 Copy') {
+      const code = document.getElementById('code-target')?.textContent || '';
+      navigator.clipboard.writeText(code).then(() => {
+        const btn = document.getElementById('copy-code-btn');
+        if (btn) {
+          btn.textContent = '✅ Copied!';
+          setTimeout(() => btn.textContent = resetLabel, 1500);
+        }
+      });
+    }
+
+    function copyMermaidSource() {
+      const source = document.getElementById('mermaid-standalone')?.dataset.mermaidSource || '';
+      navigator.clipboard.writeText(source).then(() => {
+        const btn = document.getElementById('copy-code-btn');
+        if (btn) {
+          btn.textContent = '✅ Copied!';
+          setTimeout(() => btn.textContent = '📋 Copy Mermaid', 1500);
+        }
+      });
+    }
+
+    // Search Input & Keyboard Navigation Events
+    searchBox.addEventListener('input', (e) => {
+      handleFullTextSearch(e.target.value);
+    });
+
+    searchBox.addEventListener('focus', () => {
+      if (searchBox.value.trim() && currentSearchResults.length > 0) {
+        searchResultsEl.classList.add('show');
+      }
+    });
+
+    searchBox.addEventListener('keydown', (e) => {
+      if (!searchResultsEl.classList.contains('show') || currentSearchResults.length === 0) {
+        if (e.key === 'Escape') searchBox.blur();
+        return;
+      }
+
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        selectedResultIdx = (selectedResultIdx + 1) % currentSearchResults.length;
+        updateSelectedResult();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        selectedResultIdx = (selectedResultIdx - 1 + currentSearchResults.length) % currentSearchResults.length;
+        updateSelectedResult();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (selectedResultIdx >= 0) openSearchResult(selectedResultIdx);
+      } else if (e.key === 'Escape') {
+        searchResultsEl.classList.remove('show');
+        searchBox.blur();
+      }
+    });
+
+    function updateSelectedResult() {
+      const items = searchResultsEl.querySelectorAll('.search-result-item');
+      items.forEach((el, idx) => {
+        el.classList.toggle('selected', idx === selectedResultIdx);
+        if (idx === selectedResultIdx) el.scrollIntoView({ block: 'nearest' });
+      });
+    }
+
+    // Close search dropdown when clicking outside
+    document.addEventListener('click', (e) => {
+      if (!searchWrapper.contains(e.target)) {
+        searchResultsEl.classList.remove('show');
+      }
+    });
+
+    // Global shortcut: '/' or Ctrl+K / Cmd+K focuses search
+    document.addEventListener('keydown', (e) => {
+      const tag = document.activeElement?.tagName;
+      const isTyping = tag === 'INPUT' || tag === 'TEXTAREA';
+      if ((e.key === '/' && !isTyping) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) {
+        e.preventDefault();
+        searchBox.focus();
+        searchBox.select();
+      }
+    });
+
+    // Browser Back / Forward Navigation (History API popstate)
+    window.addEventListener('popstate', async (e) => {
+      searchResultsEl.classList.remove('show');
+      const bsOffcanvas = bootstrap.Offcanvas.getInstance(sidebarEl);
+      if (bsOffcanvas) bsOffcanvas.hide();
+
+      currentHistoryIdx = typeof e.state?.idx === 'number' ? e.state.idx : 0;
+      updateBackButtonState();
+
+      const params = new URLSearchParams(window.location.search);
+      const rawPath = e.state?.path || params.get('doc') || 'index.md';
+      const targetHash = window.location.hash || null;
+      const item = buildItemFromPath(rawPath);
+      if (!item) return;
+
+      if (item.path === activePath) {
+        updatePageTitle(item);
+        if (targetHash) {
+          scrollToAnchor(targetHash);
+        } else {
+          scrollContainer.scrollTop = 0;
+        }
+        return;
+      }
+
+      expandPathInSidebar(item.path);
+      await loadItem(item, null, targetHash, { historyMode: 'none' });
+    });
+
+    // In-navbar Back button & Clickable Brand Home link
+    backBtn.addEventListener('click', () => {
+      if (currentHistoryIdx > 0) history.back();
+    });
+
+    brandHome.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+      searchResultsEl.classList.remove('show');
+      const bsOffcanvas = bootstrap.Offcanvas.getInstance(sidebarEl);
+      if (bsOffcanvas) bsOffcanvas.hide();
+
+      const homeDoc = catalogTree.files.find(f => f.filename.toLowerCase() === 'index.md') || buildItemFromPath('index.md');
+      if (homeDoc) loadItem(homeDoc);
+    });
+
+    init();
+  </script>
+</body>
+</html>

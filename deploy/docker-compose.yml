@@ -1,0 +1,19 @@
+services:
+  mksimple:
+    # For Docker Hub releases, use rodrmigu/mksimple:alpha (pre-release) or rodrmigu/mksimple:latest (stable)
+    image: rodrmigu/mksimple:alpha
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.prebuilt
+    container_name: mksimple
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - /opt/docs:/opt/docs
+      # If disabling the built-in watcher (ENABLE_INDEX=false), you can mount read-only:
+      # - /opt/docs:/opt/docs:ro
+    environment:
+      - DOCS_ROOT=/opt/docs
+      - LISTEN_ADDR=:8080
+      - ENABLE_INDEX=true
