@@ -6,13 +6,13 @@ PLATFORMS         ?= linux/amd64,linux/arm64
 SERVER_SSH        ?= server
 BUILDAH_ISOLATION ?= chroot
 
-.PHONY: help version check-version bump build build-image build-multiarch test-server push-dockerhub tag clean
+.PHONY: help version check-version bump build build-image build-multiarch test-server push-dockerhub push-dockerhub-readme tag clean
 
 help: ## Show available targets
 	@echo "mksimple v$(VERSION)"
 	@echo ""
 	@grep -E '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
-		awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
+		awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-22s\033[0m %s\n", $$1, $$2}'
 
 version: ## Show current project version and verify all files are in sync
 	@echo "v$(VERSION)"
@@ -57,7 +57,7 @@ test-server: build-image ## Stream mksimple:test from Debian to server via SSH a
 	buildah push -q "localhost/$(IMAGE_NAME):test" "docker-archive:/dev/stdout:$(IMAGE_NAME):test" | ssh "$(SERVER_SSH)" "docker load"
 	@echo "Loaded $(IMAGE_NAME):test (v$(VERSION)) onto $(SERVER_SSH)."
 
-push-dockerhub: build-multiarch ## Push multi-arch manifest to Docker Hub (exact version + alpha/beta/latest rolling tag)
+push-dockerhub: build-multiarch ## Push multi-arch manifest + README to Docker Hub (exact version + rolling tag)
 	@buildah login --get-login docker.io >/dev/null 2>&1 || { \
 		echo "Error: not logged in to docker.io. Run 'buildah login docker.io' first." >&2; \
 		exit 1; \
@@ -85,6 +85,10 @@ push-dockerhub: build-multiarch ## Push multi-arch manifest to Docker Hub (exact
 			;; \
 	esac
 	@echo "Verify on Docker Hub: https://hub.docker.com/r/$(DOCKERHUB_USER)/$(IMAGE_NAME)/tags"
+	@$(MAKE) push-dockerhub-readme
+
+push-dockerhub-readme: ## Sync README.md (with GitHub image URLs) to Docker Hub Overview
+	DOCKERHUB_USER="$(DOCKERHUB_USER)" IMAGE_NAME="$(IMAGE_NAME)" ./scripts/push-dockerhub-readme.sh
 
 tag: check-version ## Create annotated git tag v<VERSION> (requires clean working tree)
 	@if [ -n "$$(git status --porcelain)" ]; then \
