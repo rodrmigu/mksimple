@@ -252,29 +252,6 @@ Whenever the indexer rebuilds `documents`, it preserves all existing configurati
 
 ---
 
-## Building the Go Binary & Docker Image
-
-The Go server ([cmd/mksimple/mksimple.go](cmd/mksimple/mksimple.go)) uses only the Go standard library and compiles to a single static binary for the Docker container:
-
-```bash
-# Compile static Linux binary (set GOARCH=arm64 if targeting ARM64)
-CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -o mksimple ./cmd/mksimple
-```
-
-Package the precompiled binary into a minimal Docker image (no Go compilation on the Docker host):
-
-```bash
-docker build -f deploy/Dockerfile.prebuilt -t mksimple:latest .
-```
-
-Or run a full multi-stage Docker build from source:
-
-```bash
-docker build -f deploy/Dockerfile -t mksimple:latest .
-```
-
----
-
 ## Repository Layout
 
 ```text
