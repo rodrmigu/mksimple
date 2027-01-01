@@ -2,6 +2,14 @@
 
 > **Zero-build, single-file HTML viewer** that turns any folder of Markdown, code, scripts, configs, diagrams, logs, PDFs, and plain text into a fast, searchable documentation portal.
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/desktop-markdown-dark.webp">
+    <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/desktop-markdown-light.webp">
+    <img alt="mksimple Desktop Documentation Portal" src="docs/screenshots/desktop-markdown-dark.webp" width="900">
+  </picture>
+</p>
+
 `mksimple` started as an MkDocs-inspired portal and evolved into a single self-contained `index.html` powered by JSON directory browsing, a unified `config.json` for extension configuration and full-text search, and a zero-dependency Python indexer/server (`mksimple.py`).
 
 > **Note:** The **Docker image ships only with the static Go binary** (no Python runtime) on Alpine Linux to keep the container footprint as small as possible.
@@ -20,6 +28,60 @@
 - **Full-text search:** Powered by `MiniSearch` against the atomically generated `documents` index inside `config.json` (`/` or `Ctrl+K` / `Cmd+K`), with automatic filename-filter fallback if no index exists.
 - **Responsive 3-panel UI:** Docked sidebar on desktop, off-canvas drawer on mobile, readable typography, and automatic OS dark/light theme switching.
 - **SPA navigation:** Deep links (`?doc=path/to/file.md#section`), relative doc links, and browser back/forward history.
+
+### Mobile Experience
+
+<p align="center">
+  <table>
+    <tr>
+      <td align="center">
+        <img src="docs/screenshots/mobile-doc.webp" width="195" alt="Mobile Document View"><br>
+        <sub><b>Document View</b></sub>
+      </td>
+      <td align="center">
+        <img src="docs/screenshots/mobile-drawer.webp" width="195" alt="Navigation Drawer"><br>
+        <sub><b>Navigation Drawer</b></sub>
+      </td>
+      <td align="center">
+        <img src="docs/screenshots/mobile-search.webp" width="195" alt="Full-Text Search"><br>
+        <sub><b>Full-Text Search</b></sub>
+      </td>
+      <td align="center">
+        <img src="docs/screenshots/mobile-code.webp" width="195" alt="Code & Scripts"><br>
+        <sub><b>Code &amp; Scripts</b></sub>
+      </td>
+    </tr>
+  </table>
+</p>
+
+<details>
+<summary><b>More screenshots</b> (Light theme, Full-Text Search, Code &amp; Mermaid Diagrams)</summary>
+<br>
+<p align="center">
+  <table>
+    <tr>
+      <td align="center">
+        <img src="docs/screenshots/desktop-markdown-light.webp" width="420" alt="Desktop Light Theme"><br>
+        <sub><b>Light Theme</b></sub>
+      </td>
+      <td align="center">
+        <img src="docs/screenshots/desktop-search.webp" width="420" alt="Full-Text Search"><br>
+        <sub><b>Full-Text Search</b></sub>
+      </td>
+    </tr>
+    <tr>
+      <td align="center">
+        <img src="docs/screenshots/desktop-code.webp" width="420" alt="Syntax-Highlighted Code & Scripts"><br>
+        <sub><b>Code &amp; Scripts</b></sub>
+      </td>
+      <td align="center">
+        <img src="docs/screenshots/desktop-mermaid.webp" width="420" alt="Live Mermaid Diagrams"><br>
+        <sub><b>Mermaid Diagrams</b></sub>
+      </td>
+    </tr>
+  </table>
+</p>
+</details>
 
 ---
 
@@ -217,16 +279,19 @@ docker build -f deploy/Dockerfile -t mksimple:latest .
 
 ```text
 mksimple/
-├── VERSION                       # Single source of truth for application version
-├── version.go                    # Embeds VERSION into the Go binary
-├── Makefile                      # Version bump, Buildah build, multi-arch & git tag helpers
-├── scripts/set-version.sh        # Syncs VERSION across Python & HTML files
-├── web/index.html                # Self-contained 3-panel UI
-├── indexer/mksimple.py           # Zero-dependency Python indexer, watcher & dev server
-├── cmd/mksimple/mksimple.go      # Tiny Go server & indexer (used in Docker)
-├── config.json                   # Default configuration & search index template
-├── deploy/                       # Multi-arch Dockerfiles, docker-compose.yml & systemd units
-├── Caddyfile                     # Reference Caddy configuration
+├── VERSION                          # Single source of truth for application version
+├── version.go                       # Embeds VERSION into the Go binary
+├── Makefile                         # Version bump, Buildah build, multi-arch, Docker Hub & tag helpers
+├── scripts/
+│   ├── set-version.sh               # Syncs VERSION across Python & HTML files
+│   └── push-dockerhub-readme.sh     # Syncs README.md (with GitHub image URLs) to Docker Hub Overview
+├── docs/screenshots/                # Desktop & mobile screenshots for GitHub and Docker Hub
+├── web/index.html                   # Self-contained 3-panel UI
+├── indexer/mksimple.py              # Zero-dependency Python indexer, watcher & dev server
+├── cmd/mksimple/mksimple.go         # Tiny Go server & indexer (used in Docker)
+├── config.json                      # Default configuration & search index template
+├── deploy/                          # Multi-arch Dockerfiles, docker-compose.yml & systemd units
+├── Caddyfile                        # Reference Caddy configuration
 └── README.md
 ```
 
